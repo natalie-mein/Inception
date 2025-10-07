@@ -1,0 +1,90 @@
+services:
+  mariadb:
+    container_name: mariadb
+    image: mariadb:nmeintje
+    build: 
+        context: ./requirements/mariadb
+        dockerfile: Dockerfile
+    volumes:
+        - mdb_data:/var/lib/mysql # Persistent data volume for database
+    restart: always
+    env_file:
+        - .env
+    networks:
+        - inception
+    secrets:
+      - db_root_password
+      - db_password
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -u$DB_ROOT_USER -p$(cat /run/secrets/db_root_password)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  wordpress:
+    container_name: wordpress
+    image: wordpress:nmeintje
+    build: 
+        context: ./requirements/wordpress
+        dockerfile: Dockerfile
+    volumes:
+        - wp_data:/var/www/html
+    depends_on: 
+        - mariadb
+    networks:
+        - inception
+    restart: always
+    env_file:
+        - .env
+    secrets:
+      - db_password
+      - wp_admin_password
+      - wp_user_password
+
+  nginx:
+    container_name: nginx
+    image: nginx:nmeintje
+    build:
+        context: ./requirements/nginx
+        dockerfile: Dockerfile
+    ports:
+        - "443:443"
+    volumes:
+        - wp_data:/var/www/html:ro # read only access to wordpress data
+    networks: 
+        - inception
+    restart: always
+    env_file:
+        - .env
+    depends_on:
+        - wordpress
+
+secrets:
+  db_root_password:
+    file: ../secrets/db_root_password.txt
+  db_password:
+    file: ../secrets/db_password.txt
+  wp_admin_password:
+    file: ../secrets/wp_admin_password.txt
+  wp_user_password:
+    file: ../secrets/wp_user_password.txt
+
+volumes:
+    mdb_data:
+        driver: local
+        driver_opts:
+            type: none
+            o: bind 
+            device: /home/login/data/mdb_data
+
+    wp_data:
+        driver: local
+        driver_opts:
+            type: none
+            o: bind
+            device: /home/login/data/wp_data
+
+networks:
+    inception:
+        name: inception
+        driver: bridge # default network driver on docker for linux
