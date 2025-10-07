@@ -9,8 +9,8 @@
 The project is a part of the [Hive Helsinki](https://www.hive.fi/en/curriculum) core curriculum. The goal of **Inception** is to broaded our knowledge of systems administration, using Docker.
 It is a DevOps project where we had to set up a small containerized infrastructure with different services.
 
-[!NOTE]
-I have included the *secrets* folder and the *.env* file in this project just for completeness, but these should never be included in a 'real' project.
+```[!NOTE]
+I have included the *secrets* folder and the *.env* file in this project just for completeness, but these should never be included in a 'real' project.```
 
 ### Infrastructure
 * ```Nginx``` as a reverse proxy, handling HTTPS(TLS1.2/1.3)
